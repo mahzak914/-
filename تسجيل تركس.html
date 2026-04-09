@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Trix Complex Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-grad: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --primary: #f5b041;
+            --primary-hover: #f39c12;
+            --danger: #e74c3c;
+            --success: #2ecc71;
+            --text-main: #ffffff;
+            --text-muted: #bdc3c7;
+            --card-radius: 16px;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Tajawal', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background: var(--bg-grad); background-attachment: fixed;
+            color: var(--text-main); min-height: 100vh; padding: 15px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .container { width: 100%; max-width: 600px; }
+
+        /* Typography & Layout */
+        h1, h2, h3 { color: var(--primary); text-align: center; margin-bottom: 15px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .text-center { text-align: center; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .hidden { display: none !important; }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border); border-radius: var(--card-radius);
+            padding: 20px; margin-bottom: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        /* Buttons */
+        .btn {
+            display: block; width: 100%; padding: 14px; margin-bottom: 12px;
+            border: none; border-radius: 12px; font-size: 1.1rem; font-weight: bold;
+            cursor: pointer; transition: var(--transition);
+            background: var(--primary); color: #111; box-shadow: 0 4px 15px rgba(245, 176, 65, 0.3);
+        }
+        .btn:hover { background: var(--primary-hover); transform: translateY(-2px); }
+        .btn:active { transform: translateY(1px); }
+        .btn:disabled { background: #555; color: #888; box-shadow: none; cursor: not-allowed; transform: none; }
+        
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: rgba(245, 176, 65, 0.1); }
+        
+        .btn-danger { background: var(--danger); box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3); color: white; }
+        .btn-danger:hover { background: #c0392b; }
+
+        .btn-small { width: auto; padding: 8px 15px; font-size: 0.9rem; margin-bottom: 0; }
+
+        /* Inputs */
+        .input-group { margin-bottom: 15px; }
+        .input-group input {
+            width: 100%; padding: 12px 15px; border-radius: 10px;
+            background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border);
+            color: white; font-size: 1rem; outline: none; transition: var(--transition);
+        }
+        .input-group input:focus { border-color: var(--primary); box-shadow: 0 0 10px rgba(245,176,65,0.2); }
+
+        /* Top Navigation in Game */
+        .game-nav { display: flex; justify-content: space-between; margin-bottom: 15px; }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: center; border-bottom: 1px solid var(--glass-border); font-size: 1.1rem; }
+        th { color: var(--primary); font-weight: 800; }
+        tr:last-child td { border-bottom: none; }
+        .score-pos { color: var(--success); font-weight: bold; }
+        .score-neg { color: var(--danger); font-weight: bold; }
+
+        /* Stepper for Tricks/Diamonds */
+        .stepper-row { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: rgba(0,0,0,0.2); border-radius: 10px; margin-bottom: 8px; }
+        .stepper-controls { display: flex; align-items: center; gap: 15px; }
+        .step-btn { width: 35px; height: 35px; border-radius: 50%; border: none; font-size: 1.2rem; font-weight: bold; cursor: pointer; color: white; transition: var(--transition); }
+        .step-btn.minus { background: rgba(255,255,255,0.1); }
+        .step-btn.plus { background: var(--primary); color: #000; }
+        .step-btn:active { transform: scale(0.9); }
+        .step-val { font-size: 1.2rem; font-weight: bold; width: 25px; text-align: center; }
+
+        /* Player Selection Pills (for King & Queens) */
+        .player-pills { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+        .pill { flex: 1; padding: 8px; text-align: center; border-radius: 8px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); cursor: pointer; font-size: 0.9rem; transition: var(--transition); }
+        .pill.active { background: var(--primary); color: #000; border-color: var(--primary); font-weight: bold; }
+        .pill.active-danger { background: var(--danger); color: #fff; border-color: var(--danger); font-weight: bold; }
+
+        /* Section Headers */
+        .sec-header { display: flex; justify-content: space-between; color: var(--primary); border-bottom: 1px solid var(--glass-border); padding-bottom: 8px; margin-bottom: 15px; margin-top: 25px; font-weight: bold; font-size: 1.1rem;}
+        .sec-header span.rem { color: var(--text-muted); font-size: 0.9rem; }
+        .sec-header.error span.rem { color: var(--danger); }
+        .sec-header.ok span.rem { color: var(--success); }
+
+        /* Toggle Switch */
+        .toggle-container { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+        .switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.4); transition: .4s; border-radius: 34px; border: 1px solid var(--glass-border); }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--danger); border-color: var(--danger); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        /* Modal Base */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 1000; overflow-y: auto; display: none; padding: 15px; }
+        .modal-content { background: var(--bg-grad); border: 1px solid var(--glass-border); border-radius: var(--card-radius); width: 100%; max-width: 600px; margin: 0 auto; padding: 20px; margin-bottom: 30px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Card elements inside Queens/King */
+        .target-card { background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; margin-bottom: 15px; border-right: 4px solid var(--primary); }
+        .target-card.king { border-right-color: var(--danger); }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+
+    <!-- Screen 1: Home -->
+    <div id="screen-home" class="glass-card">
+        <h1 style="font-size: 2.5rem;"><i class="fa-solid fa-crown" style="color:var(--danger)"></i><br>تركس كومبلكس</h1>
+        <p class="text-center text-muted" style="margin-bottom: 30px;">احتراف، دقة، وسرعة في تسجيل النقاط</p>
+        <button class="btn" onclick="ui.showScreen('screen-setup')"><i class="fa-solid fa-play"></i> بدء لعبة جديدة</button>
+        <button class="btn btn-outline" onclick="ui.showHistory()"><i class="fa-solid fa-clock-rotate-left"></i> الألعاب السابقة</button>
+    </div>
+
+    <!-- Screen 2: Setup -->
+    <div id="screen-setup" class="glass-card hidden">
+        <h2>إعداد اللاعبين</h2>
+        <div class="input-group"><input type="text" id="p0" placeholder="اسم اللاعب 1" autocomplete="off"></div>
+        <div class="input-group"><input type="text" id="p1" placeholder="اسم اللاعب 2" autocomplete="off"></div>
+        <div class="input-group"><input type="text" id="p2" placeholder="اسم اللاعب 3" autocomplete="off"></div>
+        <div class="input-group"><input type="text" id="p3" placeholder="اسم اللاعب 4" autocomplete="off"></div>
+        <button class="btn" onclick="game.startNew()"><i class="fa-solid fa-check"></i> انطلق</button>
+        <button class="btn btn-outline" onclick="ui.showScreen('screen-home')">رجوع</button>
+    </div>
+
+    <!-- Screen 3: Main Game -->
+    <div id="screen-game" class="hidden">
+        <div class="game-nav">
+            <button class="btn btn-small btn-outline" onclick="game.confirmExit()"><i class="fa-solid fa-arrow-right-from-bracket"></i> خروج</button>
+            <button class="btn btn-small btn-outline" onclick="game.confirmRestart()"><i class="fa-solid fa-rotate-right"></i> إعادة اللعب</button>
+        </div>
+
+        <div class="glass-card">
+            <h2 id="round-display">الجولة 1 من 8</h2>
+            <button class="btn" onclick="game.openInputModal()" style="font-size: 1.3rem; padding: 18px;"><i class="fa-solid fa-pen-to-square"></i> تسجيل نتيجة الجولة</button>
+        </div>
+
+        <div class="glass-card" style="overflow-x: auto;">
+            <h3>النتائج الإجمالية</h3>
+            <table id="main-score-table">
+                <thead><tr><th>اللاعب</th><th>النقاط</th></tr></thead>
+                <tbody id="main-score-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Screen 4: History -->
+    <div id="screen-history" class="glass-card hidden">
+        <h2>الألعاب السابقة</h2>
+        <div id="history-container"></div>
+        <button class="btn btn-outline" style="margin-top:20px" onclick="ui.showScreen('screen-home')">رجوع للرئيسية</button>
+    </div>
+
+</div>
+
+<!-- The Input Modal (The Core Engine) -->
+<div id="input-modal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="flex-between" style="margin-bottom: 20px;">
+            <h2>تسجيل الجولة</h2>
+            <i class="fa-solid fa-xmark" style="font-size: 1.5rem; color: var(--danger); cursor: pointer;" onclick="document.getElementById('input-modal').style.display='none'"></i>
+        </div>
+
+        <!-- 1. Tricks -->
+        <div class="sec-header" id="hdr-tricks"><span><i class="fa-solid fa-layer-group"></i> اللطوش (-15)</span><span class="rem" id="rem-tricks">متبقي: 13</span></div>
+        <div id="tricks-container"></div>
+
+        <!-- 2. Diamonds -->
+        <div class="sec-header" id="hdr-diamonds"><span><i class="fa-solid fa-gem"></i> الديناري (-10)</span><span class="rem" id="rem-diamonds">متبقي: 13</span></div>
+        <div id="diamonds-container"></div>
+
+        <!-- 3. Queens -->
+        <div class="sec-header" id="hdr-queens"><span><i class="fa-solid fa-chess-queen"></i> البنات (-25 / تدبيل -50)</span><span class="rem" id="rem-queens">تم تسجيل: 0/4</span></div>
+        <div id="queens-container"></div>
+
+        <!-- 4. King -->
+        <div class="sec-header" id="hdr-king"><span><i class="fa-solid fa-chess-king"></i> شيخ الكبة (-75 / تدبيل -150)</span><span class="rem" id="rem-king">مطلوب</span></div>
+        <div class="target-card king">
+            <div style="margin-bottom: 10px;">من أكل الشيخ؟</div>
+            <div class="player-pills" id="king-eater-container"></div>
+            
+            <div class="toggle-container" id="king-double-toggle-box" style="display:none; margin-top:15px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                <span>هل الشيخ مدبل؟</span>
+                <label class="switch"><input type="checkbox" id="king-double-chk" onchange="game.updateValidation()"><span class="slider"></span></label>
+            </div>
+            
+            <div id="king-doubler-box" style="display:none; margin-top:10px;">
+                <div style="color:var(--danger); font-size:0.9rem; margin-bottom:5px;">من دَبّل الشيخ؟ (+75)</div>
+                <div class="player-pills" id="king-doubler-container"></div>
+            </div>
+        </div>
+
+        <button id="save-round-btn" class="btn" style="margin-top: 30px; padding: 18px;" disabled onclick="game.saveRound()">اعتماد نتيجة الجولة</button>
+    </div>
+</div>
+
+<script>
+// --- Data Architecture ---
+const MAX_ROUNDS = 8;
+let state = {
+    players: [], // Array of strings
+    scores: [0, 0, 0, 0],
+    currentRound: 1,
+    history: [] // Saved past games
+};
+
+// Current Modal State
+let currentInput = {
+    tricks: [0,0,0,0],
+    diamonds: [0,0,0,0],
+    queens: [ // 4 Queens
+        { eatenBy: null, isDoubled: false, doubledBy: null },
+        { eatenBy: null, isDoubled: false, doubledBy: null },
+        { eatenBy: null, isDoubled: false, doubledBy: null },
+        { eatenBy: null, isDoubled: false, doubledBy: null }
+    ],
+    king: { eatenBy: null, isDoubled: false, doubledBy: null }
+};
+
+// --- Initialization ---
+window.onload = () => {
+    let saved = localStorage.getItem('trixProState');
+    let savedHistory = localStorage.getItem('trixProHistory');
+    if (savedHistory) state.history = JSON.parse(savedHistory);
+    
+    if (saved) {
+        let parsed = JSON.parse(saved);
+        if (parsed.currentRound <= MAX_ROUNDS) {
+            state.players = parsed.players;
+            state.scores = parsed.scores;
+            state.currentRound = parsed.currentRound;
+            ui.showScreen('screen-game');
+            ui.updateGameView();
+        } else {
+            ui.showScreen('screen-home');
+        }
+    } else {
+        ui.showScreen('screen-home');
+    }
+};
+
+// --- UI Controller ---
+const ui = {
+    showScreen: (id) => {
+        ['screen-home', 'screen-setup', 'screen-game', 'screen-history'].forEach(s => {
+            document.getElementById(s).classList.add('hidden');
+        });
+        document.getElementById(id).classList.remove('hidden');
+    },
+    
+    updateGameView: () => {
+        document.getElementById('round-display').innerText = `الجولة ${state.currentRound} من ${MAX_ROUNDS}`;
+        const tbody = document.getElementById('main-score-body');
+        tbody.innerHTML = '';
+        state.players.forEach((p, i) => {
+            let score = state.scores[i];
+            let colorCls = score > 0 ? 'score-pos' : (score < 0 ? 'score-neg' : '');
+            tbody.innerHTML += `<tr><td>${p}</td><td class="${colorCls}">${score}</td></tr>`;
+        });
+        localStorage.setItem('trixProState', JSON.stringify(state));
+    },
+
+    showHistory: () => {
+        const container = document.getElementById('history-container');
+        if (state.history.length === 0) {
+            container.innerHTML = '<p class="text-center text-muted">لا يوجد ألعاب سابقة</p>';
+        } else {
+            container.innerHTML = state.history.map((game, idx) => `
+                <div class="target-card">
+                    <h4 style="color:var(--primary); margin-bottom:10px;">لعبة رقم ${idx + 1}</h4>
+                    <table style="font-size:0.9rem;">
+                        ${game.players.map((p, i) => `<tr><td>${p}</td><td style="direction:ltr">${game.scores[i]}</td></tr>`).join('')}
+                    </table>
+                </div>
+            `).reverse().join('');
+        }
+        ui.showScreen('screen-history');
+    }
+};
+
+// --- Game Logic Controller ---
+const game = {
+    startNew: () => {
+        const p0 = document.getElementById('p0').value.trim() || 'اللاعب 1';
+        const p1 = document.getElementById('p1').value.trim() || 'اللاعب 2';
+        const p2 = document.getElementById('p2').value.trim() || 'اللاعب 3';
+        const p3 = document.getElementById('p3').value.trim() || 'اللاعب 4';
+        
+        state.players = [p0, p1, p2, p3];
+        state.scores = [0, 0, 0, 0];
+        state.currentRound = 1;
+        
+        ui.showScreen('screen-game');
+        ui.updateGameView();
+    },
+
+    confirmExit: () => {
+        if(confirm('هل أنت متأكد من الخروج؟ سيتم مسح اللعبة الحالية.')) {
+            localStorage.removeItem('trixProState');
+            ui.showScreen('screen-home');
+        }
+    },
+
+    confirmRestart: () => {
+        if(confirm('هل تريد تصفير النقاط والبدء من الجولة الأولى لنفس اللاعبين؟')) {
+            state.scores = [0,0,0,0];
+            state.currentRound = 1;
+            ui.updateGameView();
+        }
+    },
+
+    openInputModal: () => {
+        // Reset current inputs
+        currentInput = {
+            tricks: [0,0,0,0], diamonds: [0,0,0,0],
+            queens: Array.from({length: 4}, () => ({ eatenBy: null, isDoubled: false, doubledBy: null })),
+            king: { eatenBy: null, isDoubled: false, doubledBy: null }
+        };
+        
+        // Build DOM elements based on players
+        game.renderSteppers('tricks-container', 'tricks', 13);
+        game.renderSteppers('diamonds-container', 'diamonds', 13);
+        game.renderQueens();
+        game.renderKing();
+        
+        game.updateValidation();
+        document.getElementById('input-modal').style.display = 'block';
+    },
+
+    renderSteppers: (containerId, type, max) => {
+        const container = document.getElementById(containerId);
+        container.innerHTML = state.players.map((p, i) => `
+            <div class="stepper-row">
+                <span>${p}</span>
+                <div class="stepper-controls">
+                    <button class="step-btn minus" onclick="game.adjStep('${type}', ${i}, -1, ${max})">-</button>
+                    <span class="step-val" id="val-${type}-${i}">0</span>
+                    <button class="step-btn plus" onclick="game.adjStep('${type}', ${i}, 1, ${max})">+</button>
+                </div>
+            </div>
+        `).join('');
+    },
+
+    adjStep: (type, playerIdx, delta, max) => {
+        let currentTotal = currentInput[type].reduce((a, b) => a + b, 0);
+        let pVal = currentInput[type][playerIdx];
+        
+        if (delta > 0 && currentTotal < max) currentInput[type][playerIdx]++;
+        else if (delta < 0 && pVal > 0) currentInput[type][playerIdx]--;
+        
+        document.getElementById(`val-${type}-${playerIdx}`).innerText = currentInput[type][playerIdx];
+        game.updateValidation();
+    },
+
+    renderQueens: () => {
+        let html = '';
+        for(let q=0; q<4; q++) {
+            let pillsEater = state.players.map((p, i) => `<div class="pill" id="q${q}-eat-${i}" onclick="game.setQueenEater(${q}, ${i})">${p}</div>`).join('');
+            let pillsDoubler = state.players.map((p, i) => `<div class="pill" id="q${q}-dbl-${i}" onclick="game.setQueenDoubler(${q}, ${i})">${p}</div>`).join('');
+            
+            html += `
+            <div class="target-card">
+                <div style="margin-bottom: 10px; font-weight:bold;">البنت ${q+1} أكلها:</div>
+                <div class="player-pills">${pillsEater}</div>
+                
+                <div class="toggle-container" id="q${q}-toggle-box" style="display:none; margin-top:10px; border-top:1px solid rgba(255,255,255,0.05); padding-top:10px;">
+                    <span>هل هي مدبلة؟</span>
+                    <label class="switch"><input type="checkbox" id="q${q}-chk" onchange="game.updateValidation()"><span class="slider"></span></label>
+                </div>
+
+                <div id="q${q}-doubler-box" style="display:none; margin-top:10px;">
+                    <div style="color:var(--danger); font-size:0.9rem; margin-bottom:5px;">من دَبّلها؟ (+25)</div>
+                    <div class="player-pills">${pillsDoubler}</div>
+                </div>
+            </div>`;
+        }
+        document.getElementById('queens-container').innerHTML = html;
+    },
+
+    setQueenEater: (qIdx, pIdx) => {
+        currentInput.queens[qIdx].eatenBy = pIdx;
+        // Update UI
+        for(let i=0; i<4; i++) {
+            document.getElementById(`q${qIdx}-eat-${i}`).classList.remove('active');
+        }
+        document.getElementById(`q${qIdx}-eat-${pIdx}`).classList.add('active');
+        document.getElementById(`q${qIdx}-toggle-box`).style.display = 'flex';
+        
+        // Auto-reset doubler if eater changes to the doubler
+        if(currentInput.queens[qIdx].doubledBy === pIdx) {
+            currentInput.queens[qIdx].doubledBy = null;
+            for(let i=0; i<4; i++) document.getElementById(`q${qIdx}-dbl-${i}`).classList.remove('active-danger');
+        }
+        
+        game.updateValidation();
+    },
+
+    setQueenDoubler: (qIdx, pIdx) => {
+        if(currentInput.queens[qIdx].eatenBy === pIdx) return; // Eater cannot double
+        currentInput.queens[qIdx].doubledBy = pIdx;
+        for(let i=0; i<4; i++) {
+            document.getElementById(`q${qIdx}-dbl-${i}`).classList.remove('active-danger');
+        }
+        document.getElementById(`q${qIdx}-dbl-${pIdx}`).classList.add('active-danger');
+        game.updateValidation();
+    },
+
+    renderKing: () => {
+        let pillsEater = state.players.map((p, i) => `<div class="pill" id="k-eat-${i}" onclick="game.setKingEater(${i})">${p}</div>`).join('');
+        let pillsDoubler = state.players.map((p, i) => `<div class="pill" id="k-dbl-${i}" onclick="game.setKingDoubler(${i})">${p}</div>`).join('');
+        document.getElementById('king-eater-container').innerHTML = pillsEater;
+        document.getElementById('king-doubler-container').innerHTML = pillsDoubler;
+        document.getElementById('king-double-chk').checked = false;
+        document.getElementById('king-double-toggle-box').style.display = 'none';
+        document.getElementById('king-doubler-box').style.display = 'none';
+    },
+
+    setKingEater: (pIdx) => {
+        currentInput.king.eatenBy = pIdx;
+        for(let i=0; i<4; i++) document.getElementById(`k-eat-${i}`).classList.remove('active');
+        document.getElementById(`k-eat-${pIdx}`).classList.add('active');
+        document.getElementById('king-double-toggle-box').style.display = 'flex';
+        
+        if(currentInput.king.doubledBy === pIdx) {
+            currentInput.king.doubledBy = null;
+            for(let i=0; i<4; i++) document.getElementById(`k-dbl-${i}`).classList.remove('active-danger');
+        }
+        game.updateValidation();
+    },
+
+    setKingDoubler: (pIdx) => {
+        if(currentInput.king.eatenBy === pIdx) return;
+        currentInput.king.doubledBy = pIdx;
+        for(let i=0; i<4; i++) document.getElementById(`k-dbl-${i}`).classList.remove('active-danger');
+        document.getElementById(`k-dbl-${pIdx}`).classList.add('active-danger');
+        game.updateValidation();
+    },
+
+    updateValidation: () => {
+        let isValid = true;
+
+        // Tricks
+        let tSum = currentInput.tricks.reduce((a, b) => a + b, 0);
+        let hT = document.getElementById('hdr-tricks');
+        document.getElementById('rem-tricks').innerText = `متبقي: ${13 - tSum}`;
+        if(tSum === 13) { hT.classList.add('ok'); hT.classList.remove('error'); } 
+        else { hT.classList.remove('ok'); hT.classList.add('error'); isValid = false; }
+
+        // Diamonds
+        let dSum = currentInput.diamonds.reduce((a, b) => a + b, 0);
+        let hD = document.getElementById('hdr-diamonds');
+        document.getElementById('rem-diamonds').innerText = `متبقي: ${13 - dSum}`;
+        if(dSum === 13) { hD.classList.add('ok'); hD.classList.remove('error'); } 
+        else { hD.classList.remove('ok'); hD.classList.add('error'); isValid = false; }
+
+        // Queens
+        let qAssigned = 0;
+        for(let q=0; q<4; q++) {
+            let isDblChecked = document.getElementById(`q${q}-chk`)?.checked || false;
+            currentInput.queens[q].isDoubled = isDblChecked;
+            let dbBox = document.getElementById(`q${q}-doubler-box`);
+            if(dbBox) dbBox.style.display = isDblChecked ? 'block' : 'none';
+
+            if(currentInput.queens[q].eatenBy !== null) {
+                if(isDblChecked && currentInput.queens[q].doubledBy === null) isValid = false; // Need doubler
+                qAssigned++;
+                // disable eating player in doubler list
+                for(let i=0; i<4; i++) {
+                    let dblPill = document.getElementById(`q${q}-dbl-${i}`);
+                    if(dblPill) {
+                        if(i === currentInput.queens[q].eatenBy) { dblPill.style.opacity = '0.3'; dblPill.style.pointerEvents = 'none'; }
+                        else { dblPill.style.opacity = '1'; dblPill.style.pointerEvents = 'auto'; }
+                    }
+                }
+            }
+        }
+        let hQ = document.getElementById('hdr-queens');
+        document.getElementById('rem-queens').innerText = `تم: ${qAssigned}/4`;
+        if(qAssigned === 4) { hQ.classList.add('ok'); hQ.classList.remove('error'); }
+        else { hQ.classList.remove('ok'); hQ.classList.add('error'); isValid = false; }
+
+        // King
+        let isKingDblChecked = document.getElementById('king-double-chk')?.checked || false;
+        currentInput.king.isDoubled = isKingDblChecked;
+        document.getElementById('king-doubler-box').style.display = isKingDblChecked ? 'block' : 'none';
+        
+        let hK = document.getElementById('hdr-king');
+        if(currentInput.king.eatenBy !== null) {
+            if(isKingDblChecked && currentInput.king.doubledBy === null) isValid = false;
+            hK.classList.add('ok'); hK.classList.remove('error');
+            document.getElementById('rem-king').innerText = 'تم';
+            // disable eater
+            for(let i=0; i<4; i++) {
+                let kDbl = document.getElementById(`k-dbl-${i}`);
+                if(i === currentInput.king.eatenBy) { kDbl.style.opacity='0.3'; kDbl.style.pointerEvents='none';}
+                else { kDbl.style.opacity='1'; kDbl.style.pointerEvents='auto';}
+            }
+        } else {
+            hK.classList.remove('ok'); hK.classList.add('error');
+            document.getElementById('rem-king').innerText = 'مطلوب';
+            isValid = false;
+        }
+
+        document.getElementById('save-round-btn').disabled = !isValid;
+    },
+
+    saveRound: () => {
+        // Calculate points
+        for(let i=0; i<4; i++) {
+            // Tricks (-15) & Diamonds (-10)
+            let roundScore = (currentInput.tricks[i] * -15) + (currentInput.diamonds[i] * -10);
+            
+            // Queens
+            currentInput.queens.forEach(q => {
+                if(q.eatenBy === i) roundScore -= 25;
+                if(q.isDoubled) {
+                    if(q.eatenBy === i) roundScore -= 25; // extra -25 for eating doubled
+                    if(q.doubledBy === i) roundScore += 25; // +25 for doubling it
+                }
+            });
+
+            // King
+            if(currentInput.king.eatenBy === i) roundScore -= 75;
+            if(currentInput.king.isDoubled) {
+                if(currentInput.king.eatenBy === i) roundScore -= 75; // extra -75
+                if(currentInput.king.doubledBy === i) roundScore += 75; // +75 for doubling
+            }
+
+            state.scores[i] += roundScore;
+        }
+
+        document.getElementById('input-modal').style.display = 'none';
+        
+        if (state.currentRound < MAX_ROUNDS) {
+            state.currentRound++;
+            ui.updateGameView();
+        } else {
+            ui.updateGameView();
+            setTimeout(() => {
+                let maxScore = Math.max(...state.scores);
+                let winners = state.players.filter((p, i) => state.scores[i] === maxScore);
+                alert(`🎉 انتهت اللعبة!\nالفائز: ${winners.join(' و ')}\nالنقاط: ${maxScore}`);
+                
+                // Save to history
+                state.history.push({ players: [...state.players], scores: [...state.scores] });
+                localStorage.setItem('trixProHistory', JSON.stringify(state.history));
+                localStorage.removeItem('trixProState');
+                
+                ui.showScreen('screen-home');
+            }, 500);
+        }
+    }
+};
+</script>
+</body>
+</html>
